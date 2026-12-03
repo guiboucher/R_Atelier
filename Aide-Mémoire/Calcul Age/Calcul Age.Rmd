@@ -29,7 +29,7 @@ options(datatable.print.nrows = 10)
 
 # Objectif
 Trouver la meilleure méthode pour calculer l'âge.
-Dans le cas où une personne serait née le 29 février, la méthode pourrait tout être bonne que l'anniversaire se fasse le 28 février ou le 1$^{er}$ mars lors des années non bissextiles. La méthode sera considérée comme bonne si elle est constante au fil des années.
+Pour simplifier l'analyse, l'anniversaire des individus nées le 29 février sera le 1er mars.
 
 ```{r, results="asis", echo=FALSE}
 html_vspace()
@@ -47,11 +47,11 @@ library(microbenchmark)
 library(stringr)
 
 # Performance
-n_benchmark <- 50  # Nombre d'itérations
-performance_nobs <- 1e7  # Nombre d'observations du tableau
+n_benchmark <- 3  # Nombre d'itérations
+performance_nobs <- 1e3  # Nombre d'observations du tableau
 
 # Taux de succès
-tx_succ_date_fin <- "2040-12-31"  # Date de fin pour analyse des taux de succès
+tx_succ_date_fin <- "2010-12-31"  # Date de fin pour analyse des taux de succès
 
 ```
 
@@ -73,8 +73,7 @@ html_vspace(10)
 ## Diviser par 365.25
 Calculer le nombre de jours, puis diviser par `365.25`.
 ```{r}
-as.integer(calcul_age - naissance) / 365.25
-floor(as.integer(calcul_age - naissance) / 365.25)
+as.integer((calcul_age - naissance) / 365.25)
 ```
 
 ```{r, results="asis", echo=FALSE}
@@ -84,8 +83,7 @@ html_vspace(10)
 ## Diviser par 365
 Calculer le nombre de jours entre la date de naissance et la date où l'on veut déterminer l'âge, puis diviser par `365`.
 ```{r}
-as.integer(calcul_age - naissance) / 365
-floor(as.integer(calcul_age - naissance) / 365)
+as.integer((calcul_age - naissance) / 365)
 ```
 
 ```{r, results="asis", echo=FALSE}
@@ -109,7 +107,7 @@ Diviser par 10000 et prendre la valeur plancher fonctionnera toujours pour calcu
 (20210101 - 20201231) / 10000  # 31 décembre au 1er janvier
 (20210701 - 20210630) / 10000  # 30 juin au 1er juillet
 ```
-Les valeurs `0.887` et `0.0071` démontre que les décimales de la méthode n'ont pas de sens, car les deux représentent une journée.
+Les valeurs `0.887` et `0.0071` démontrent que les décimales de la méthode n'ont pas de sens, car les deux représentent une journée.
 
 ```{r, results="asis", echo=FALSE}
 html_vspace(10)
@@ -121,8 +119,7 @@ html_vspace(10)
 
 Exemple où l'anniversaire est le 10 mars 2000 et l'année de calcul est en 2020.
 1) 2020 - 2000 = 20  
-2) Soustraire 1 à l'âge calculé si la date est entre le 1$^{er}$ janvier et le 9 mars.  
-Cette méthode considère que l'anniversaire d'une naissance le 29 février sera le 1$^{er}$ mars lors des années non bissextiles. Dans certain pays c'est le 28 février.
+2) Soustraire 1 à l'âge calculé si la date est entre le 1$^{er}$ janvier et le 9 mars.
 ```{r, class.source="textfont11"}
 age <- year(calcul_age) - year(naissance)
 if (month(calcul_age) < month(naissance) | (month(calcul_age) == month(naissance) & day(calcul_age) < day(naissance))) {
@@ -283,8 +280,6 @@ test_perfo <- microbenchmark(
   times = n_benchmark
 )
 test_perfo
-
-
 ```
 
 ```{r, results="asis", echo=FALSE}
@@ -292,8 +287,8 @@ html_vspace(10)
 ```
 
 ## Taux de succès
-Pour toutes les dates de naissance en 1980, calculer l'âge pour toutes les dates suivantes jusqu'en `r year(tx_succ_date_fin)`.  
-La méthode `Comparaison Mois-Jour` sera utilisée comme référence et la création des colonnes se fera avec `data.table`
+Pour toutes les dates de naissance en 1980 (janvier à décembre), calculer l'âge pour toutes les dates suivantes jusqu'en `r year(tx_succ_date_fin)`.  
+La méthode `Comparaison Mois-Jour` sera utilisée comme référence et la création des colonnes se fera avec `data.table`pour simplifier l'analyse.
 ```{r}
 dt <- as.data.table(expand.grid(
   NAISS = seq(as_date("1980-01-01"), as_date("1980-12-31"), 1),
@@ -310,14 +305,14 @@ dt[, REF := fcase(
   default = year(CALCUL) - year(NAISS)
 )]
 # Valeur des autres méthodes (data.table uniquement)
-dt[, `_36525` := floor(as.integer(CALCUL - NAISS) / 365.25)]
-dt[, `_365` := floor(as.integer(CALCUL - NAISS) / 365)]
-dt[, `_10k` := floor(
+dt[, `36525` := floor(as.integer(CALCUL - NAISS) / 365.25)]
+dt[, `365` := floor(as.integer(CALCUL - NAISS) / 365)]
+dt[, `10k` := floor(
   (as.integer(str_remove_all(CALCUL, "-")) - as.integer(str_remove_all(NAISS, "-"))) / 10000
 )]
-dt[, `_yr_per_int` := year(as.period(interval(NAISS, CALCUL)))]
-dt[, `_int_dyr` := floor(interval(NAISS, CALCUL) / dyears(1))]
-dt[, `_dec_date` := floor(decimal_date(CALCUL) - decimal_date(NAISS))]
+dt[, yr_per_int := year(as.period(interval(NAISS, CALCUL)))]
+dt[, int_dyr := floor(interval(NAISS, CALCUL) / dyears(1))]
+dt[, dec_date := floor(decimal_date(CALCUL) - decimal_date(NAISS))]
 dt
 
 # Calculer le taux de succès
@@ -377,7 +372,7 @@ stats_perfo <- function(dt_benchmark) {
   ]
   setnames(stats_data, "expr", "FCT")
   stats_data[, FCT := as.character(FCT)]
-  stats_data[, METHODE := str_sub(FCT, 3, nchar(FCT))]
+  stats_data[, METHODE := str_sub(FCT, 4, nchar(FCT))]
   return(stats_data)
 }
 
@@ -413,18 +408,19 @@ html_vspace()
 ## Échantillon âge incorrect
 
 ```{r, echo=FALSE}
-cols <- c("_36525", "_365", "_int_dyr", "_dec_date")
+cols <- c("36525", "365", "int_dyr", "dec_date")
 annexe_ech_inc <- vector("list", length(cols))
 for (i in 1:length(cols)) {
   annexe_ech_inc[[i]] <- dt[REF != get(cols[i])][1:10]
 }
-annexe_ech_inc <- unique(rbindlist(annexe_ech_inc))[, .(NAISS, CALCUL, REF, `_36525`, `_365`, `_int_dyr`, `_dec_date`)]
+annexe_ech_inc <- unique(rbindlist(annexe_ech_inc))
+annexe_ech_inc <- annexe_ech_inc[, .(NAISS, CALCUL, REF, `36525`, `365`, int_dyr, dec_date)]
+setkey(annexe_ech_inc, NAISS)
 kbl(annexe_ech_inc) %>%
   kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive")) %>%
-  column_spec(4, background = ifelse(annexe_ech_inc$`_36525` != annexe_ech_inc$REF, "red", "white")) %>%
-  column_spec(5, background = ifelse(annexe_ech_inc$`_365` != annexe_ech_inc$REF, "red", "white")) %>%
-  column_spec(6, background = ifelse(annexe_ech_inc$`_int_dyr` != annexe_ech_inc$REF, "red", "white")) %>%
-  column_spec(7, background = ifelse(annexe_ech_inc$`_dec_date` != annexe_ech_inc$REF, "red", "white"))
-
+  column_spec(4, background = ifelse(annexe_ech_inc$`36525` != annexe_ech_inc$REF, "red", "white")) %>%
+  column_spec(5, background = ifelse(annexe_ech_inc$`365` != annexe_ech_inc$REF, "red", "white")) %>%
+  column_spec(6, background = ifelse(annexe_ech_inc$int_dyr != annexe_ech_inc$REF, "red", "white")) %>%
+  column_spec(7, background = ifelse(annexe_ech_inc$dec_date != annexe_ech_inc$REF, "red", "white"))
 ```
 

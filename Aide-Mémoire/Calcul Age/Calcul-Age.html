@@ -10,7 +10,7 @@
 
 
 
-<meta name="date" content="2025-12-29" />
+<meta name="date" content="2026-01-18" />
 
 <title>Calcul Age</title>
 
@@ -1703,7 +1703,7 @@ border-radius: 0px;
 
 
 <h1 class="title toc-ignore">Calcul Age</h1>
-<h4 class="date">2025-12-29</h4>
+<h4 class="date">2026-01-18</h4>
 
 </div>
 
@@ -1717,11 +1717,9 @@ border-radius: 0px;
 </style>
 <div id="objectif" class="section level1">
 <h1>Objectif</h1>
-<p>Trouver la meilleure méthode pour calculer l’âge. Dans le cas où une
-personne serait née le 29 février, la méthode pourrait tout être bonne
-que l’anniversaire se fasse le 28 février ou le 1<span class="math inline">\(^{er}\)</span> mars lors des années non
-bissextiles. La méthode sera considérée comme bonne si elle est
-constante au fil des années.</p>
+<p>Trouver la meilleure méthode pour calculer l’âge. Pour simplifier
+l’analyse, l’anniversaire des individus nées le 29 février sera le 1er
+mars.</p>
 <div style="height: 100px;">
 
 </div>
@@ -1737,11 +1735,11 @@ library(microbenchmark)
 library(stringr)
 
 # Performance
-n_benchmark &lt;- 50  # Nombre d&#39;itérations
-performance_nobs &lt;- 1e7  # Nombre d&#39;observations du tableau
+n_benchmark &lt;- 3  # Nombre d&#39;itérations
+performance_nobs &lt;- 1e3  # Nombre d&#39;observations du tableau
 
 # Taux de succès
-tx_succ_date_fin &lt;- &quot;2040-12-31&quot;  # Date de fin pour analyse des taux de succès</code></pre>
+tx_succ_date_fin &lt;- &quot;2010-12-31&quot;  # Date de fin pour analyse des taux de succès</code></pre>
 <div style="height: 100px;">
 
 </div>
@@ -1758,9 +1756,7 @@ calcul_age &lt;- as_date(&quot;2015-06-15&quot;) #  15 juin    2015</code></pre>
 <h2>Diviser par 365.25</h2>
 <p>Calculer le nombre de jours, puis diviser par
 <code>365.25</code>.</p>
-<pre class="r"><code>as.integer(calcul_age - naissance) / 365.25</code></pre>
-<pre><code>#&gt; [1] 10.45038</code></pre>
-<pre class="r"><code>floor(as.integer(calcul_age - naissance) / 365.25)</code></pre>
+<pre class="r"><code>as.integer((calcul_age - naissance) / 365.25)</code></pre>
 <pre><code>#&gt; [1] 10</code></pre>
 <div style="height: 10px;">
 
@@ -1770,9 +1766,7 @@ calcul_age &lt;- as_date(&quot;2015-06-15&quot;) #  15 juin    2015</code></pre>
 <h2>Diviser par 365</h2>
 <p>Calculer le nombre de jours entre la date de naissance et la date où
 l’on veut déterminer l’âge, puis diviser par <code>365</code>.</p>
-<pre class="r"><code>as.integer(calcul_age - naissance) / 365</code></pre>
-<pre><code>#&gt; [1] 10.45753</code></pre>
-<pre class="r"><code>floor(as.integer(calcul_age - naissance) / 365)</code></pre>
+<pre class="r"><code>as.integer((calcul_age - naissance) / 365)</code></pre>
 <pre><code>#&gt; [1] 10</code></pre>
 <div style="height: 10px;">
 
@@ -1803,7 +1797,7 @@ décimales n’ont pas de sens analytique.</p>
 <pre><code>#&gt; [1] 0.887</code></pre>
 <pre class="r"><code>(20210701 - 20210630) / 10000  # 30 juin au 1er juillet</code></pre>
 <pre><code>#&gt; [1] 0.0071</code></pre>
-<p>Les valeurs <code>0.887</code> et <code>0.0071</code> démontre que
+<p>Les valeurs <code>0.887</code> et <code>0.0071</code> démontrent que
 les décimales de la méthode n’ont pas de sens, car les deux représentent
 une journée.</p>
 <div style="height: 10px;">
@@ -1822,10 +1816,7 @@ précédemment calculée.</li>
 </ol>
 <p>Exemple où l’anniversaire est le 10 mars 2000 et l’année de calcul
 est en 2020. 1) 2020 - 2000 = 20<br />
-2) Soustraire 1 à l’âge calculé si la date est entre le 1<span class="math inline">\(^{er}\)</span> janvier et le 9 mars.<br />
-Cette méthode considère que l’anniversaire d’une naissance le 29 février
-sera le 1<span class="math inline">\(^{er}\)</span> mars lors des années
-non bissextiles. Dans certain pays c’est le 28 février.</p>
+2) Soustraire 1 à l’âge calculé si la date est entre le 1<span class="math inline">\(^{er}\)</span> janvier et le 9 mars.</p>
 <pre class="r textfont11"><code>age &lt;- year(calcul_age) - year(naissance)
 if (month(calcul_age) &lt; month(naissance) | (month(calcul_age) == month(naissance) &amp; day(calcul_age) &lt; day(naissance))) {
   age &lt;- age - 1
@@ -1896,19 +1887,19 @@ df &lt;- tibble(
 )
 dt &lt;- as.data.table(df)
 dt</code></pre>
-<pre><code>#&gt;                 ID      NAISS     CALCUL
-#&gt;              &lt;int&gt;     &lt;Date&gt;     &lt;Date&gt;
-#&gt;        1:        1 1968-02-22 2015-06-15
-#&gt;        2:        2 1972-02-21 2011-08-08
-#&gt;        3:        3 1967-06-27 2021-12-24
-#&gt;        4:        4 1975-06-09 2020-07-03
-#&gt;        5:        5 1964-01-03 2008-01-12
-#&gt;       ---                               
-#&gt;  9999996:  9999996 1975-01-20 2021-01-07
-#&gt;  9999997:  9999997 1975-03-19 2008-05-08
-#&gt;  9999998:  9999998 1979-08-09 2015-09-01
-#&gt;  9999999:  9999999 1972-05-28 2006-04-19
-#&gt; 10000000: 10000000 1975-03-26 2008-12-06</code></pre>
+<pre><code>#&gt;          ID      NAISS     CALCUL
+#&gt;       &lt;int&gt;     &lt;Date&gt;     &lt;Date&gt;
+#&gt;    1:     1 1968-02-22 2005-03-16
+#&gt;    2:     2 1972-02-21 2020-05-01
+#&gt;    3:     3 1967-06-27 2011-04-11
+#&gt;    4:     4 1975-06-09 2012-05-28
+#&gt;    5:     5 1964-01-03 2020-06-01
+#&gt;   ---                            
+#&gt;  996:   996 1974-01-27 2017-11-02
+#&gt;  997:   997 1972-04-02 2003-09-01
+#&gt;  998:   998 1963-12-21 2006-03-23
+#&gt;  999:   999 1971-10-06 2014-08-13
+#&gt; 1000:  1000 1964-01-03 2007-04-10</code></pre>
 <pre class="r"><code>### NOTE : df pour data.frame (dplyr) et dt pour data.table ###
 # Diviser par 365.25
 df_36525 &lt;- function(df) {
@@ -2003,48 +1994,33 @@ test_perfo &lt;- microbenchmark(
   times = n_benchmark
 )
 test_perfo</code></pre>
-<pre><code>#&gt; Unit: milliseconds
-#&gt;           expr        min         lq       mean     median         uq
-#&gt;       df_36525   171.1265   190.8975   257.0724   225.2464   299.1148
-#&gt;       dt_36525   171.3625   193.3918   262.2417   216.4556   323.6474
-#&gt;         df_365   173.0752   191.1734   244.5272   204.8304   270.6682
-#&gt;         dt_365   171.3596   189.3438   237.7233   203.4033   263.8219
-#&gt;         df_10k 30372.3014 32814.4919 34681.5594 33916.8532 35059.8439
-#&gt;         dt_10k 29898.4315 32943.6195 34198.6871 33863.9756 35529.6769
-#&gt;    df_moisjour 22654.6313 25101.5671 26946.3281 25956.8987 26941.1723
-#&gt;    dt_moisjour 24110.6735 25791.8892 26817.5514 26173.3751 27162.4745
-#&gt;  df_yr_per_int 25404.6410 27650.4173 28448.0199 28197.4254 29151.2689
-#&gt;  dt_yr_per_int 25293.5477 27497.4553 28660.4156 28303.3979 29351.8456
-#&gt;     df_int_dyr   178.7027   201.1357   250.1694   207.4485   246.6742
-#&gt;     dt_int_dyr   179.7107   197.0247   266.6437   219.2099   358.7703
-#&gt;    df_dec_date  9155.3671  9759.1940 10388.3631 10168.8861 10393.5150
-#&gt;    dt_dec_date  9066.5871  9800.1338 10318.5242 10284.6511 10791.4778
-#&gt;         max neval
-#&gt;    561.9698    50
-#&gt;    508.9576    50
-#&gt;    546.3817    50
-#&gt;    454.1400    50
-#&gt;  49370.8449    50
-#&gt;  42389.4067    50
-#&gt;  59644.8069    50
-#&gt;  39812.3716    50
-#&gt;  35223.8793    50
-#&gt;  35280.2466    50
-#&gt;    685.8725    50
-#&gt;    434.1166    50
-#&gt;  25377.0096    50
-#&gt;  12602.5105    50</code></pre>
+<pre><code>#&gt; Unit: microseconds
+#&gt;           expr      min        lq     mean   median       uq       max neval
+#&gt;       df_36525  965.902  967.9010 1771.201  969.900 2173.851  3377.801     3
+#&gt;       dt_36525  498.702  547.0020 1367.802  595.302 1802.352  3009.402     3
+#&gt;         df_365  906.402 2456.0510 3480.135 4005.700 4767.001  5528.302     3
+#&gt;         dt_365  551.701  571.2015 1267.368  590.702 1625.202  2659.702     3
+#&gt;         df_10k 4440.601 4523.5005 5864.901 4606.400 6577.051  8547.702     3
+#&gt;         dt_10k 3875.702 4688.6015 5586.001 5501.501 6441.151  7380.801     3
+#&gt;    df_moisjour 3383.701 3508.6515 3783.235 3633.602 3983.001  4332.401     3
+#&gt;    dt_moisjour 3680.901 3728.4010 6318.835 3775.901 7637.801 11499.702     3
+#&gt;  df_yr_per_int 4237.300 4378.4010 5369.434 4519.502 5935.502  7351.501     3
+#&gt;  dt_yr_per_int 4016.701 4157.0510 4952.768 4297.401 5420.801  6544.201     3
+#&gt;     df_int_dyr 1691.501 1697.6010 2488.334 1703.701 2886.751  4069.801     3
+#&gt;     dt_int_dyr 1264.801 1863.5010 2600.934 2462.201 3269.001  4075.801     3
+#&gt;    df_dec_date 2186.600 2215.5010 3173.068 2244.402 3666.302  5088.201     3
+#&gt;    dt_dec_date 1732.001 1789.5010 2857.467 1847.001 3420.200  4993.400     3</code></pre>
 <div style="height: 10px;">
 
 </div>
 </div>
 <div id="taux-de-succès" class="section level2">
 <h2>Taux de succès</h2>
-<p>Pour toutes les dates de naissance en 1980, calculer l’âge pour
-toutes les dates suivantes jusqu’en 2040.<br />
+<p>Pour toutes les dates de naissance en 1980 (janvier à décembre),
+calculer l’âge pour toutes les dates suivantes jusqu’en 2010.<br />
 La méthode <code>Comparaison Mois-Jour</code> sera utilisée comme
 référence et la création des colonnes se fera avec
-<code>data.table</code></p>
+<code>data.table</code>pour simplifier l’analyse.</p>
 <pre class="r"><code>dt &lt;- as.data.table(expand.grid(
   NAISS = seq(as_date(&quot;1980-01-01&quot;), as_date(&quot;1980-12-31&quot;), 1),
   CALCUL = seq(as_date(&quot;1980-01-01&quot;), as_date(tx_succ_date_fin), 1)
@@ -2052,7 +2028,7 @@ référence et la création des colonnes se fera avec
 dt &lt;- dt[NAISS &lt;= CALCUL]
 setkey(dt)
 dt</code></pre>
-<pre><code>#&gt; Key: &lt;NAISS, CALCUL&gt;
+<pre><code>#&gt; Clé : &lt;NAISS, CALCUL&gt;
 #&gt;               NAISS     CALCUL
 #&gt;              &lt;Date&gt;     &lt;Date&gt;
 #&gt;       1: 1980-01-01 1980-01-01
@@ -2061,11 +2037,11 @@ dt</code></pre>
 #&gt;       4: 1980-01-01 1980-01-04
 #&gt;       5: 1980-01-01 1980-01-05
 #&gt;      ---                      
-#&gt; 8088047: 1980-12-31 2040-12-27
-#&gt; 8088048: 1980-12-31 2040-12-28
-#&gt; 8088049: 1980-12-31 2040-12-29
-#&gt; 8088050: 1980-12-31 2040-12-30
-#&gt; 8088051: 1980-12-31 2040-12-31</code></pre>
+#&gt; 4077419: 1980-12-31 2010-12-27
+#&gt; 4077420: 1980-12-31 2010-12-28
+#&gt; 4077421: 1980-12-31 2010-12-29
+#&gt; 4077422: 1980-12-31 2010-12-30
+#&gt; 4077423: 1980-12-31 2010-12-31</code></pre>
 <pre class="r"><code># Valeur de la colonne référence - méthode Comparaison Mois-Jour
 dt[, REF := fcase(
   month(CALCUL) &lt; month(NAISS) | (month(CALCUL) == month(NAISS) &amp; day(CALCUL) &lt; day(NAISS)),
@@ -2073,42 +2049,42 @@ dt[, REF := fcase(
   default = year(CALCUL) - year(NAISS)
 )]
 # Valeur des autres méthodes (data.table uniquement)
-dt[, `_36525` := floor(as.integer(CALCUL - NAISS) / 365.25)]
-dt[, `_365` := floor(as.integer(CALCUL - NAISS) / 365)]
-dt[, `_10k` := floor(
+dt[, `36525` := floor(as.integer(CALCUL - NAISS) / 365.25)]
+dt[, `365` := floor(as.integer(CALCUL - NAISS) / 365)]
+dt[, `10k` := floor(
   (as.integer(str_remove_all(CALCUL, &quot;-&quot;)) - as.integer(str_remove_all(NAISS, &quot;-&quot;))) / 10000
 )]
-dt[, `_yr_per_int` := year(as.period(interval(NAISS, CALCUL)))]
-dt[, `_int_dyr` := floor(interval(NAISS, CALCUL) / dyears(1))]
-dt[, `_dec_date` := floor(decimal_date(CALCUL) - decimal_date(NAISS))]
+dt[, yr_per_int := year(as.period(interval(NAISS, CALCUL)))]
+dt[, int_dyr := floor(interval(NAISS, CALCUL) / dyears(1))]
+dt[, dec_date := floor(decimal_date(CALCUL) - decimal_date(NAISS))]
 dt</code></pre>
-<pre><code>#&gt; Key: &lt;NAISS, CALCUL&gt;
-#&gt;               NAISS     CALCUL   REF _36525  _365  _10k _yr_per_int _int_dyr
-#&gt;              &lt;Date&gt;     &lt;Date&gt; &lt;num&gt;  &lt;num&gt; &lt;num&gt; &lt;num&gt;       &lt;num&gt;    &lt;num&gt;
-#&gt;       1: 1980-01-01 1980-01-01     0      0     0     0           0        0
-#&gt;       2: 1980-01-01 1980-01-02     0      0     0     0           0        0
-#&gt;       3: 1980-01-01 1980-01-03     0      0     0     0           0        0
-#&gt;       4: 1980-01-01 1980-01-04     0      0     0     0           0        0
-#&gt;       5: 1980-01-01 1980-01-05     0      0     0     0           0        0
-#&gt;      ---                                                                    
-#&gt; 8088047: 1980-12-31 2040-12-27    59     59    60    59          59       59
-#&gt; 8088048: 1980-12-31 2040-12-28    59     59    60    59          59       59
-#&gt; 8088049: 1980-12-31 2040-12-29    59     59    60    59          59       59
-#&gt; 8088050: 1980-12-31 2040-12-30    59     59    60    59          59       59
-#&gt; 8088051: 1980-12-31 2040-12-31    60     60    60    60          60       60
-#&gt;          _dec_date
-#&gt;              &lt;num&gt;
-#&gt;       1:         0
-#&gt;       2:         0
-#&gt;       3:         0
-#&gt;       4:         0
-#&gt;       5:         0
-#&gt;      ---          
-#&gt; 8088047:        59
-#&gt; 8088048:        59
-#&gt; 8088049:        59
-#&gt; 8088050:        59
-#&gt; 8088051:        60</code></pre>
+<pre><code>#&gt; Clé : &lt;NAISS, CALCUL&gt;
+#&gt;               NAISS     CALCUL   REF 36525   365   10k yr_per_int int_dyr
+#&gt;              &lt;Date&gt;     &lt;Date&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt; &lt;num&gt;      &lt;num&gt;   &lt;num&gt;
+#&gt;       1: 1980-01-01 1980-01-01     0     0     0     0          0       0
+#&gt;       2: 1980-01-01 1980-01-02     0     0     0     0          0       0
+#&gt;       3: 1980-01-01 1980-01-03     0     0     0     0          0       0
+#&gt;       4: 1980-01-01 1980-01-04     0     0     0     0          0       0
+#&gt;       5: 1980-01-01 1980-01-05     0     0     0     0          0       0
+#&gt;      ---                                                                 
+#&gt; 4077419: 1980-12-31 2010-12-27    29    29    30    29         29      29
+#&gt; 4077420: 1980-12-31 2010-12-28    29    29    30    29         29      29
+#&gt; 4077421: 1980-12-31 2010-12-29    29    29    30    29         29      29
+#&gt; 4077422: 1980-12-31 2010-12-30    29    29    30    29         29      29
+#&gt; 4077423: 1980-12-31 2010-12-31    30    29    30    30         30      29
+#&gt;          dec_date
+#&gt;             &lt;num&gt;
+#&gt;       1:        0
+#&gt;       2:        0
+#&gt;       3:        0
+#&gt;       4:        0
+#&gt;       5:        0
+#&gt;      ---         
+#&gt; 4077419:       29
+#&gt; 4077420:       29
+#&gt; 4077421:       29
+#&gt; 4077422:       29
+#&gt; 4077423:       29</code></pre>
 <pre class="r"><code># Calculer le taux de succès
 cols &lt;- names(dt)[!names(dt) %in% c(&quot;NAISS&quot;, &quot;CALCUL&quot;, &quot;REF&quot;)]
 TxSucc &lt;- vector(&quot;list&quot;, length(cols))
@@ -2123,14 +2099,14 @@ for (col in (cols)) {
 TxSucc &lt;- rbindlist(TxSucc)
 setorder(TxSucc, -TX_SUCC, METHODE)
 TxSucc</code></pre>
-<pre><code>#&gt;        METHODE TX_SUCC
-#&gt;         &lt;char&gt;   &lt;num&gt;
-#&gt; 1:        _10k  100.00
-#&gt; 2: _yr_per_int  100.00
-#&gt; 3:      _36525   99.83
-#&gt; 4:   _dec_date   99.83
-#&gt; 5:    _int_dyr   99.83
-#&gt; 6:        _365   98.00</code></pre>
+<pre><code>#&gt;       METHODE TX_SUCC
+#&gt;        &lt;char&gt;   &lt;num&gt;
+#&gt; 1:        10k  100.00
+#&gt; 2: yr_per_int  100.00
+#&gt; 3:      36525   99.83
+#&gt; 4:   dec_date   99.83
+#&gt; 5:    int_dyr   99.83
+#&gt; 6:        365   99.02</code></pre>
 <div style="height: 100px;">
 
 </div>
@@ -2138,7 +2114,7 @@ TxSucc</code></pre>
 </div>
 <div id="conclusion" class="section level1">
 <h1>Conclusion</h1>
-<p>La méthode la plus optimale est <code>_moisjour</code>.</p>
+<p>La méthode la plus optimale est <code>moisjour</code>.</p>
 <table class="table table-striped table-hover table-condensed table-responsive" style="color: black; margin-left: auto; margin-right: auto;">
 <thead>
 <tr>
@@ -2174,94 +2150,65 @@ NEVAL
 <tbody>
 <tr>
 <td style="text-align:left;">
-_moisjour
+moisjour
 </td>
 <td style="text-align:right;">
-100.00
+NA
 </td>
 <td style="text-align:left;">
 df_moisjour
 </td>
 <td style="text-align:right;">
-22654.6313
+3383.701
 </td>
 <td style="text-align:right;">
-26946.3281
+3783.235
 </td>
 <td style="text-align:right;">
-25956.8987
+3633.602
 </td>
 <td style="text-align:right;">
-59644.8069
+4332.401
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_moisjour
+moisjour
 </td>
 <td style="text-align:right;">
-100.00
+NA
 </td>
 <td style="text-align:left;">
 dt_moisjour
 </td>
 <td style="text-align:right;">
-24110.6735
+3680.901
 </td>
 <td style="text-align:right;">
-26817.5514
+6318.835
 </td>
 <td style="text-align:right;">
-26173.3750
+3775.901
 </td>
 <td style="text-align:right;">
-39812.3716
+11499.702
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_yr_per_int
-</td>
-<td style="text-align:right;">
-100.00
-</td>
-<td style="text-align:left;">
-df_yr_per_int
-</td>
-<td style="text-align:right;">
-25404.6410
-</td>
-<td style="text-align:right;">
-28448.0199
-</td>
-<td style="text-align:right;">
-28197.4254
-</td>
-<td style="text-align:right;">
-35223.8793
-</td>
-<td style="text-align:left;">
-millisecondes
-</td>
-<td style="text-align:right;">
-50
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-_yr_per_int
+yr_per_int
 </td>
 <td style="text-align:right;">
 100.00
@@ -2270,56 +2217,56 @@ _yr_per_int
 dt_yr_per_int
 </td>
 <td style="text-align:right;">
-25293.5477
+4016.701
 </td>
 <td style="text-align:right;">
-28660.4156
+4952.768
 </td>
 <td style="text-align:right;">
-28303.3979
+4297.401
 </td>
 <td style="text-align:right;">
-35280.2466
+6544.201
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_10k
+yr_per_int
 </td>
 <td style="text-align:right;">
 100.00
 </td>
 <td style="text-align:left;">
-dt_10k
+df_yr_per_int
 </td>
 <td style="text-align:right;">
-29898.4315
+4237.300
 </td>
 <td style="text-align:right;">
-34198.6871
+5369.434
 </td>
 <td style="text-align:right;">
-33863.9756
+4519.502
 </td>
 <td style="text-align:right;">
-42389.4067
+7351.501
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_10k
+10k
 </td>
 <td style="text-align:right;">
 100.00
@@ -2328,56 +2275,56 @@ _10k
 df_10k
 </td>
 <td style="text-align:right;">
-30372.3014
+4440.601
 </td>
 <td style="text-align:right;">
-34681.5594
+5864.901
 </td>
 <td style="text-align:right;">
-33916.8532
+4606.400
 </td>
 <td style="text-align:right;">
-49370.8449
+8547.702
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_int_dyr
+10k
 </td>
 <td style="text-align:right;">
-99.83
+100.00
 </td>
 <td style="text-align:left;">
-df_int_dyr
+dt_10k
 </td>
 <td style="text-align:right;">
-178.7027
+3875.702
 </td>
 <td style="text-align:right;">
-250.1694
+5586.001
 </td>
 <td style="text-align:right;">
-207.4485
+5501.501
 </td>
 <td style="text-align:right;">
-685.8725
+7380.801
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_36525
+36525
 </td>
 <td style="text-align:right;">
 99.83
@@ -2386,56 +2333,27 @@ _36525
 dt_36525
 </td>
 <td style="text-align:right;">
-171.3625
+498.702
 </td>
 <td style="text-align:right;">
-262.2417
+1367.802
 </td>
 <td style="text-align:right;">
-216.4556
+595.302
 </td>
 <td style="text-align:right;">
-508.9576
+3009.402
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_int_dyr
-</td>
-<td style="text-align:right;">
-99.83
-</td>
-<td style="text-align:left;">
-dt_int_dyr
-</td>
-<td style="text-align:right;">
-179.7107
-</td>
-<td style="text-align:right;">
-266.6437
-</td>
-<td style="text-align:right;">
-219.2099
-</td>
-<td style="text-align:right;">
-434.1166
-</td>
-<td style="text-align:left;">
-millisecondes
-</td>
-<td style="text-align:right;">
-50
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-_36525
+36525
 </td>
 <td style="text-align:right;">
 99.83
@@ -2444,56 +2362,56 @@ _36525
 df_36525
 </td>
 <td style="text-align:right;">
-171.1265
+965.902
 </td>
 <td style="text-align:right;">
-257.0724
+1771.201
 </td>
 <td style="text-align:right;">
-225.2464
+969.900
 </td>
 <td style="text-align:right;">
-561.9698
+3377.801
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_dec_date
+int_dyr
 </td>
 <td style="text-align:right;">
 99.83
 </td>
 <td style="text-align:left;">
-df_dec_date
+df_int_dyr
 </td>
 <td style="text-align:right;">
-9155.3671
+1691.501
 </td>
 <td style="text-align:right;">
-10388.3631
+2488.334
 </td>
 <td style="text-align:right;">
-10168.8861
+1703.701
 </td>
 <td style="text-align:right;">
-25377.0096
+4069.801
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_dec_date
+dec_date
 </td>
 <td style="text-align:right;">
 99.83
@@ -2502,80 +2420,138 @@ _dec_date
 dt_dec_date
 </td>
 <td style="text-align:right;">
-9066.5871
+1732.001
 </td>
 <td style="text-align:right;">
-10318.5242
+2857.467
 </td>
 <td style="text-align:right;">
-10284.6511
+1847.001
 </td>
 <td style="text-align:right;">
-12602.5105
+4993.400
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_365
+dec_date
 </td>
 <td style="text-align:right;">
-98.00
+99.83
+</td>
+<td style="text-align:left;">
+df_dec_date
+</td>
+<td style="text-align:right;">
+2186.600
+</td>
+<td style="text-align:right;">
+3173.068
+</td>
+<td style="text-align:right;">
+2244.402
+</td>
+<td style="text-align:right;">
+5088.201
+</td>
+<td style="text-align:left;">
+microsecondes
+</td>
+<td style="text-align:right;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+int_dyr
+</td>
+<td style="text-align:right;">
+99.83
+</td>
+<td style="text-align:left;">
+dt_int_dyr
+</td>
+<td style="text-align:right;">
+1264.801
+</td>
+<td style="text-align:right;">
+2600.934
+</td>
+<td style="text-align:right;">
+2462.201
+</td>
+<td style="text-align:right;">
+4075.801
+</td>
+<td style="text-align:left;">
+microsecondes
+</td>
+<td style="text-align:right;">
+3
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+365
+</td>
+<td style="text-align:right;">
+99.02
 </td>
 <td style="text-align:left;">
 dt_365
 </td>
 <td style="text-align:right;">
-171.3596
+551.701
 </td>
 <td style="text-align:right;">
-237.7233
+1267.368
 </td>
 <td style="text-align:right;">
-203.4033
+590.702
 </td>
 <td style="text-align:right;">
-454.1400
+2659.702
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 <tr>
 <td style="text-align:left;">
-_365
+365
 </td>
 <td style="text-align:right;">
-98.00
+99.02
 </td>
 <td style="text-align:left;">
 df_365
 </td>
 <td style="text-align:right;">
-173.0752
+906.402
 </td>
 <td style="text-align:right;">
-244.5272
+3480.135
 </td>
 <td style="text-align:right;">
-204.8305
+4005.700
 </td>
 <td style="text-align:right;">
-546.3817
+5528.302
 </td>
 <td style="text-align:left;">
-millisecondes
+microsecondes
 </td>
 <td style="text-align:right;">
-50
+3
 </td>
 </tr>
 </tbody>
@@ -2601,250 +2577,20 @@ CALCUL
 REF
 </th>
 <th style="text-align:right;">
-_36525
+36525
 </th>
 <th style="text-align:right;">
-_365
+365
 </th>
 <th style="text-align:right;">
-_int_dyr
+int_dyr
 </th>
 <th style="text-align:right;">
-_dec_date
+dec_date
 </th>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1981-03-01
-</td>
-<td style="text-align:right;">
-1
-</td>
-<td style="text-align:right;background-color: red !important;">
-0
-</td>
-<td style="text-align:right;background-color: white !important;">
-1
-</td>
-<td style="text-align:right;background-color: red !important;">
-0
-</td>
-<td style="text-align:right;background-color: red !important;">
-0
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1982-03-01
-</td>
-<td style="text-align:right;">
-2
-</td>
-<td style="text-align:right;background-color: red !important;">
-1
-</td>
-<td style="text-align:right;background-color: white !important;">
-2
-</td>
-<td style="text-align:right;background-color: red !important;">
-1
-</td>
-<td style="text-align:right;background-color: red !important;">
-1
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1983-03-01
-</td>
-<td style="text-align:right;">
-3
-</td>
-<td style="text-align:right;background-color: red !important;">
-2
-</td>
-<td style="text-align:right;background-color: white !important;">
-3
-</td>
-<td style="text-align:right;background-color: red !important;">
-2
-</td>
-<td style="text-align:right;background-color: red !important;">
-2
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1985-03-01
-</td>
-<td style="text-align:right;">
-5
-</td>
-<td style="text-align:right;background-color: red !important;">
-4
-</td>
-<td style="text-align:right;background-color: white !important;">
-5
-</td>
-<td style="text-align:right;background-color: red !important;">
-4
-</td>
-<td style="text-align:right;background-color: red !important;">
-4
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1986-03-01
-</td>
-<td style="text-align:right;">
-6
-</td>
-<td style="text-align:right;background-color: red !important;">
-5
-</td>
-<td style="text-align:right;background-color: white !important;">
-6
-</td>
-<td style="text-align:right;background-color: red !important;">
-5
-</td>
-<td style="text-align:right;background-color: red !important;">
-5
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1987-03-01
-</td>
-<td style="text-align:right;">
-7
-</td>
-<td style="text-align:right;background-color: red !important;">
-6
-</td>
-<td style="text-align:right;background-color: white !important;">
-7
-</td>
-<td style="text-align:right;background-color: red !important;">
-6
-</td>
-<td style="text-align:right;background-color: red !important;">
-6
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1989-03-01
-</td>
-<td style="text-align:right;">
-9
-</td>
-<td style="text-align:right;background-color: red !important;">
-8
-</td>
-<td style="text-align:right;background-color: white !important;">
-9
-</td>
-<td style="text-align:right;background-color: red !important;">
-8
-</td>
-<td style="text-align:right;background-color: red !important;">
-8
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1990-03-01
-</td>
-<td style="text-align:right;">
-10
-</td>
-<td style="text-align:right;background-color: red !important;">
-9
-</td>
-<td style="text-align:right;background-color: white !important;">
-10
-</td>
-<td style="text-align:right;background-color: red !important;">
-9
-</td>
-<td style="text-align:right;background-color: red !important;">
-9
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1991-03-01
-</td>
-<td style="text-align:right;">
-11
-</td>
-<td style="text-align:right;background-color: red !important;">
-10
-</td>
-<td style="text-align:right;background-color: white !important;">
-11
-</td>
-<td style="text-align:right;background-color: red !important;">
-10
-</td>
-<td style="text-align:right;background-color: red !important;">
-10
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-1980-03-01
-</td>
-<td style="text-align:left;">
-1993-03-01
-</td>
-<td style="text-align:right;">
-13
-</td>
-<td style="text-align:right;background-color: red !important;">
-12
-</td>
-<td style="text-align:right;background-color: white !important;">
-13
-</td>
-<td style="text-align:right;background-color: red !important;">
-12
-</td>
-<td style="text-align:right;background-color: red !important;">
-12
-</td>
-</tr>
 <tr>
 <td style="text-align:left;">
 1980-01-01
@@ -3073,6 +2819,236 @@ _dec_date
 </td>
 <td style="text-align:right;background-color: white !important;">
 6
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1981-03-01
+</td>
+<td style="text-align:right;">
+1
+</td>
+<td style="text-align:right;background-color: red !important;">
+0
+</td>
+<td style="text-align:right;background-color: white !important;">
+1
+</td>
+<td style="text-align:right;background-color: red !important;">
+0
+</td>
+<td style="text-align:right;background-color: red !important;">
+0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1982-03-01
+</td>
+<td style="text-align:right;">
+2
+</td>
+<td style="text-align:right;background-color: red !important;">
+1
+</td>
+<td style="text-align:right;background-color: white !important;">
+2
+</td>
+<td style="text-align:right;background-color: red !important;">
+1
+</td>
+<td style="text-align:right;background-color: red !important;">
+1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1983-03-01
+</td>
+<td style="text-align:right;">
+3
+</td>
+<td style="text-align:right;background-color: red !important;">
+2
+</td>
+<td style="text-align:right;background-color: white !important;">
+3
+</td>
+<td style="text-align:right;background-color: red !important;">
+2
+</td>
+<td style="text-align:right;background-color: red !important;">
+2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1985-03-01
+</td>
+<td style="text-align:right;">
+5
+</td>
+<td style="text-align:right;background-color: red !important;">
+4
+</td>
+<td style="text-align:right;background-color: white !important;">
+5
+</td>
+<td style="text-align:right;background-color: red !important;">
+4
+</td>
+<td style="text-align:right;background-color: red !important;">
+4
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1986-03-01
+</td>
+<td style="text-align:right;">
+6
+</td>
+<td style="text-align:right;background-color: red !important;">
+5
+</td>
+<td style="text-align:right;background-color: white !important;">
+6
+</td>
+<td style="text-align:right;background-color: red !important;">
+5
+</td>
+<td style="text-align:right;background-color: red !important;">
+5
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1987-03-01
+</td>
+<td style="text-align:right;">
+7
+</td>
+<td style="text-align:right;background-color: red !important;">
+6
+</td>
+<td style="text-align:right;background-color: white !important;">
+7
+</td>
+<td style="text-align:right;background-color: red !important;">
+6
+</td>
+<td style="text-align:right;background-color: red !important;">
+6
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1989-03-01
+</td>
+<td style="text-align:right;">
+9
+</td>
+<td style="text-align:right;background-color: red !important;">
+8
+</td>
+<td style="text-align:right;background-color: white !important;">
+9
+</td>
+<td style="text-align:right;background-color: red !important;">
+8
+</td>
+<td style="text-align:right;background-color: red !important;">
+8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1990-03-01
+</td>
+<td style="text-align:right;">
+10
+</td>
+<td style="text-align:right;background-color: red !important;">
+9
+</td>
+<td style="text-align:right;background-color: white !important;">
+10
+</td>
+<td style="text-align:right;background-color: red !important;">
+9
+</td>
+<td style="text-align:right;background-color: red !important;">
+9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1991-03-01
+</td>
+<td style="text-align:right;">
+11
+</td>
+<td style="text-align:right;background-color: red !important;">
+10
+</td>
+<td style="text-align:right;background-color: white !important;">
+11
+</td>
+<td style="text-align:right;background-color: red !important;">
+10
+</td>
+<td style="text-align:right;background-color: red !important;">
+10
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+1980-03-01
+</td>
+<td style="text-align:left;">
+1993-03-01
+</td>
+<td style="text-align:right;">
+13
+</td>
+<td style="text-align:right;background-color: red !important;">
+12
+</td>
+<td style="text-align:right;background-color: white !important;">
+13
+</td>
+<td style="text-align:right;background-color: red !important;">
+12
+</td>
+<td style="text-align:right;background-color: red !important;">
+12
 </td>
 </tr>
 </tbody>

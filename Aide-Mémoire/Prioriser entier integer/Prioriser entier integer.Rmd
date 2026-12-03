@@ -1,0 +1,435 @@
+---
+title: "Prioriser entier (integer)"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_depth: 2
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, comment = "#>")
+library(kableExtra)
+
+html_vspace <- function(px = 100) {
+  cat(paste0('<div style="height: ', px, 'px;"></div>'))
+}
+options(datatable.print.nrows = 10)
+```
+```{css, echo=FALSE}
+.textfont10 {font-size: 10px}
+.textfont11 {font-size: 11px}
+.textfont12 {font-size: 12px}  /*Par défaut*/ 
+.textfont13 {font-size: 13px}
+.textfont14 {font-size: 14px}
+.textfont15 {font-size: 15px}
+```
+
+
+# Objectif
+Prioriser le bon type de données selon les besoins.
+
+# Type de données
+Il y a trois principaux types de données qu'on trava
+
+
+```{r, results="asis", echo=FALSE}
+html_vspace()
+```
+
+# Librairies et paramètres
+
+```{r, message=FALSE, warning=FALSE}
+# Librairies
+library(data.table)
+library(dplyr)
+library(knitr)
+library(lubridate)
+library(microbenchmark)
+library(stringr)
+
+# Performance
+n_benchmark <- 2  # Nombre d'itérations
+performance_nobs <- 1e6  # Nombre d'observations du tableau
+
+# Taux de succès
+tx_succ_date_fin <- "2019-12-31"  # Date de fin pour analyse des taux de succès
+
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace()
+```
+
+# Méthodes
+L'âge calculé devrait être de 10 ans.
+```{r}
+naissance <- as_date("2005-01-01")  # 1er janvier 2005
+calcul_age <- as_date("2015-06-15") #  15 juin    2015
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## Diviser par 365.25
+Calculer le nombre de jours, puis diviser par `365.25`.
+```{r}
+as.integer(calcul_age - naissance) / 365.25
+floor(as.integer(calcul_age - naissance) / 365.25)
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## Diviser par 365
+Calculer le nombre de jours entre la date de naissance et la date où l'on veut déterminer l'âge, puis diviser par `365`.
+```{r}
+as.integer(calcul_age - naissance) / 365
+floor(as.integer(calcul_age - naissance) / 365)
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## Diviser par 10000
+Convertir une date `AAAA-MM-JJ` en un **nombre entier** au format `AAAAMMJJ`, puis diviser par 10000.
+```{r}
+naissance_entier <- as.integer(str_remove_all(naissance, "-"))
+naissance_entier
+calcul_age_entier <- as.integer(str_remove_all(calcul_age, "-"))
+calcul_age_entier
+calcul_age_entier - naissance_entier
+(calcul_age_entier - naissance_entier) / 10000
+floor((calcul_age_entier - naissance_entier) / 10000)
+```
+Diviser par 10000 et prendre la valeur plancher fonctionnera toujours pour calculer l'âge. **Notez bien** qu'il est important de prendre la valeur plancher (`floor()`) parce que les décimales n'ont pas de sens analytique.
+
+```{r}
+(20210101 - 20201231) / 10000  # 31 décembre au 1er janvier
+(20210701 - 20210630) / 10000  # 30 juin au 1er juillet
+```
+Les valeurs `0.887` et `0.0071` démontre que les décimales de la méthode n'ont pas de sens, car les deux représentent une journée.
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## Comparaison MOIS et JOUR
+1) Calculer le nombre d'années entre la date de calcul et la date de naissance.  
+2) Si la combinaison `mois-jour` de la date de calcul est plus petite que celle de la date de naissance soustraire 1 à la valeur précédemment calculée.
+
+Exemple où l'anniversaire est le 10 mars 2000 et l'année de calcul est en 2020.
+1) 2020 - 2000 = 20  
+2) Soustraire 1 à l'âge calculé si la date est entre le 1$^{er}$ janvier et le 9 mars.  
+Cette méthode considère que l'anniversaire d'une naissance le 29 février sera le 1$^{er}$ mars lors des années non bissextiles. Dans certain pays c'est le 28 février.
+```{r, class.source="textfont11"}
+age <- year(calcul_age) - year(naissance)
+if (month(calcul_age) < month(naissance) | (month(calcul_age) == month(naissance) & day(calcul_age) < day(naissance))) {
+  age <- age - 1
+}
+age
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## lubridate : year() + as.period() + interval()
+Utiliser la date de naissance et la date de calcul de l'âge dans la fonction `interval()` et convertir en période et en année.
+```{r}
+interval(naissance, calcul_age)
+as.period(interval(naissance, calcul_age))
+year(as.period(interval(naissance, calcul_age)))
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## lubridate : interval() / dyears(1)
+Calculer l'intervalle de temps entre deux dates et convertir en années.
+```{r}
+interval(naissance, calcul_age)
+interval(naissance, calcul_age) / dyears(1)
+floor(interval(naissance, calcul_age) / dyears(1))
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## lubridate : decimal_date()
+Convertir les dates en années avec décimales et soustraire les deux valeurs en prenant la valeur plancher.
+```{r}
+decimal_date(calcul_age)
+decimal_date(naissance)
+decimal_date(calcul_age) - decimal_date(naissance)
+floor(decimal_date(calcul_age) - decimal_date(naissance))
+```
+
+
+```{r, results="asis", echo=FALSE}
+html_vspace()
+```
+
+
+# Test de performance et taux de succès
+
+## Performance
+```{r}
+set.seed(42)
+dates_naiss <- seq(as_date("1961-01-01"), as_date("1980-12-31"), by = 1)
+dates_age <- seq(as_date("2001-01-01"), as_date("2021-12-31"), by = 1)
+df <- tibble(
+  ID = 1:performance_nobs,
+  NAISS = sample(dates_naiss, performance_nobs, replace = TRUE),
+  CALCUL = sample(dates_age, performance_nobs, replace = TRUE)
+)
+dt <- as.data.table(df)
+dt
+
+### NOTE : df pour data.frame (dplyr) et dt pour data.table ###
+# Diviser par 365.25
+df_36525 <- function(df) {
+  df <- df %>% mutate(AGE = floor(as.integer(CALCUL - NAISS) / 365.25))
+  return(df)
+}
+dt_36525 <- function(dt) {
+  dt[, AGE := floor(as.integer(CALCUL - NAISS) / 365.25)]
+}
+
+# Diviser par 365
+df_365 <- function(df) {
+  df <- df %>% mutate(AGE = floor(as.integer(CALCUL - NAISS) / 365))
+  return(df)
+}
+dt_365 <- function(dt) {
+  dt[, AGE := floor(as.integer(CALCUL - NAISS) / 365)]
+}
+
+# Diviser par 10k
+df_10k <- function(df) {
+  df <- df %>%
+    mutate(
+      AGE = floor(
+        (as.integer(str_remove_all(CALCUL, "-")) - as.integer(str_remove_all(NAISS, "-"))) / 10000
+      )
+    )
+  return(df)
+}
+dt_10k <- function(dt) {
+  dt[, AGE := floor(
+    (as.integer(str_remove_all(CALCUL, "-")) - as.integer(str_remove_all(NAISS, "-"))) / 10000
+  )]
+}
+
+# Comparaison Mois-Jour
+df_moisjour <- function(df) {
+  df <- df %>% mutate(
+    AGE = if_else(month(CALCUL) < month(NAISS) |
+                    (month(CALCUL) == month(NAISS) & day(CALCUL) < day(NAISS)),
+                  year(CALCUL) - year(NAISS) - 1,
+                  year(CALCUL) - year(NAISS))
+  )
+  return(df)
+}
+dt_moisjour <- function(dt) {
+  dt[, AGE := fcase(
+    month(CALCUL) < month(NAISS)
+      | (month(CALCUL) == month(NAISS) & day(CALCUL) < day(NAISS)),
+      year(CALCUL) - year(DATE_NAISS) - 1,
+    default = year(CALCUL) - year(NAISS)
+  )]
+}
+
+# lubridate : year() + as.period() + interval()
+df_yr_per_int <- function(df) {
+  df <- df %>% mutate(AGE = year(as.period(interval(NAISS, CALCUL))))
+  return(df)
+}
+dt_yr_per_int <- function(dt) {
+  dt[, AGE := year(as.period(interval(NAISS, CALCUL)))]
+}
+
+# lubridate : interval() / dyears(1)
+df_int_dyr <- function(df) {
+  df <- df %>% mutate(AGE = floor(interval(NAISS, CALCUL) / dyears(1)))
+  return(df)
+}
+dt_int_dyr <- function(dt) {
+  dt[, AGE := floor(interval(NAISS, CALCUL) / dyears(1))]
+}
+
+# lubridate : decimal_date()
+df_dec_date <- function(df) {
+  df <- df %>% mutate(AGE = floor(decimal_date(CALCUL) - decimal_date(NAISS)))
+  return(df)
+}
+dt_dec_date <- function(dt) {
+  dt[, AGE := floor(decimal_date(CALCUL) - decimal_date(NAISS))]
+}
+
+
+test_perfo <- microbenchmark(
+  df_36525 = df_36525(df), dt_36525 = dt_36525(dt),
+  df_365 = df_365(df), dt_365 = dt_365(dt),
+  df_10k = df_10k(df), dt_10k = dt_10k(dt),
+  df_moisjour = df_moisjour(df), dt_moisjour = df_moisjour(dt),
+  df_yr_per_int = df_yr_per_int(df), dt_yr_per_int = dt_yr_per_int(dt),
+  df_int_dyr = df_int_dyr(df), dt_int_dyr = dt_int_dyr(dt),
+  df_dec_date = df_dec_date(df), dt_dec_date = dt_dec_date(dt),
+  
+  times = n_benchmark
+)
+test_perfo
+
+
+```
+
+```{r, results="asis", echo=FALSE}
+html_vspace(10)
+```
+
+## Taux de succès
+Pour toutes les dates de naissance en 1980, calculer l'âge pour toutes les dates suivantes jusqu'en `r year(tx_succ_date_fin)`.  
+La méthode `Comparaison Mois-Jour` sera utilisée comme référence et la création des colonnes se fera avec `data.table`
+```{r}
+dt <- as.data.table(expand.grid(
+  NAISS = seq(as_date("1980-01-01"), as_date("1980-12-31"), 1),
+  CALCUL = seq(as_date("1980-01-01"), as_date(tx_succ_date_fin), 1)
+))
+dt <- dt[NAISS <= CALCUL]
+setkey(dt)
+dt
+
+# Valeur de la colonne référence - méthode Comparaison Mois-Jour
+dt[, REF := fcase(
+  month(CALCUL) < month(NAISS) | (month(CALCUL) == month(NAISS) & day(CALCUL) < day(NAISS)),
+    year(CALCUL) - year(NAISS) - 1,
+  default = year(CALCUL) - year(NAISS)
+)]
+# Valeur des autres méthodes (data.table uniquement)
+dt[, `36525` := floor(as.integer(CALCUL - NAISS) / 365.25)]
+dt[, `365` := floor(as.integer(CALCUL - NAISS) / 365)]
+dt[, `10k` := floor(
+  (as.integer(str_remove_all(CALCUL, "-")) - as.integer(str_remove_all(NAISS, "-"))) / 10000
+)]
+dt[, yr_per_int := year(as.period(interval(NAISS, CALCUL)))]
+dt[, int_dyr := floor(interval(NAISS, CALCUL) / dyears(1))]
+dt[, dec_date := floor(decimal_date(CALCUL) - decimal_date(NAISS))]
+dt[, moisjour := REF]
+dt
+
+# Calculer le taux de succès
+cols <- names(dt)[!names(dt) %in% c("NAISS", "CALCUL", "REF")]
+TxSucc <- vector("list", length(cols))
+names(TxSucc) <- cols
+for (col in (cols)) {
+  dt[, paste0("Tx", col) := 0L]
+  dt[get(col) == REF, paste0("Tx", col) := 1L]
+  tx_succ <- dt[, .(METHODE = col,
+                    TX_SUCC = round(sum(get(paste0("Tx", col))) / .N * 100, 2))]
+  TxSucc[[col]] <- tx_succ
+}
+TxSucc <- rbindlist(TxSucc)
+setorder(TxSucc, -TX_SUCC, METHODE)
+TxSucc
+```
+
+
+```{r, results="asis", echo=FALSE}
+html_vspace()
+```
+
+
+# Conclusion
+
+```{r, echo=FALSE}
+stats_perfo <- function(dt_benchmark) {
+  ndigit <- min(nchar(dt_benchmark$time))
+  
+  if (ndigit <= 3) {
+    unit <- "nanosecondes"
+    divide_unit <- 1
+  } else if (ndigit <= 6) {
+    unit <- "microsecondes"
+    divide_unit <- 1e3
+  } else if (ndigit <= 9) {
+    unit <- "millisecondes"
+    divide_unit <- 1e6
+  } else if (ndigit <= 12) {
+    unit <- "secondes"
+    divide_unit <- 1e9
+  } else {
+    unit <- "minutes"
+    divide_unit <- 1e9 * 60
+  }
+  
+  stats_data <- as.data.table(dt_benchmark)
+  stats_data <- stats_data[
+    , .(MIN = min(time) / divide_unit,
+        MOY = mean(time) / divide_unit,
+        MED = median(time) / divide_unit,
+        MAX = max(time) / divide_unit,
+        UNIT = unit,
+        NEVAL = .N),
+    .(expr)
+  ]
+  setnames(stats_data, "expr", "FCT")
+  stats_data[, FCT := as.character(FCT)]
+  stats_data[, METHODE := str_sub(FCT, 4, nchar(FCT))]
+  return(stats_data)
+}
+
+conclu_perfo <- stats_perfo(test_perfo)
+conclusion <- TxSucc[conclu_perfo, on = .(METHODE)]
+conclusion[METHODE == "_moisjour", TX_SUCC := 100]
+setorder(conclusion, -TX_SUCC, MED)
+
+meth_eff <- conclusion[1]$METHODE
+fct_efficace <- conclusion[1]$FCT
+if (str_sub(fct_efficace, 1, 2) == "df") {
+  lib_eff <- "dplyr"
+} else if (str_sub(fct_efficace, 1, 2) == "dt") {
+  lib_eff <- "data.table"
+}
+```
+
+La méthode la plus optimale est ``r meth_eff``.
+
+```{r, echo=FALSE, results="asis"}
+kbl(conclusion) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive"))
+```
+
+
+```{r, results="asis", echo=FALSE}
+html_vspace()
+```
+
+
+# Annexe
+
+## Échantillon âge incorrect
+
+```{r, echo=FALSE}
+cols <- c("36525", "365", "int_dyr", "dec_date")
+annexe_ech_inc <- vector("list", length(cols))
+for (i in 1:length(cols)) {
+  annexe_ech_inc[[i]] <- dt[REF != get(cols[i])][1:10]
+}
+annexe_ech_inc <- unique(rbindlist(annexe_ech_inc))
+annexe_ech_inc <- annexe_ech_inc[, .(NAISS, CALCUL, REF, `36525`, `365`, int_dyr, dec_date)]
+setkey(annexe_ech_inc, NAISS)
+kbl(annexe_ech_inc) %>%
+  kable_styling(bootstrap_options = c("striped", "hover", "condensed", "responsive")) %>%
+  column_spec(4, background = ifelse(annexe_ech_inc$`36525` != annexe_ech_inc$REF, "red", "white")) %>%
+  column_spec(5, background = ifelse(annexe_ech_inc$`365` != annexe_ech_inc$REF, "red", "white")) %>%
+  column_spec(6, background = ifelse(annexe_ech_inc$int_dyr != annexe_ech_inc$REF, "red", "white")) %>%
+  column_spec(7, background = ifelse(annexe_ech_inc$dec_date != annexe_ech_inc$REF, "red", "white"))
+```
+
